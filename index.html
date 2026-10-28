@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F6F4">
+<title>Open Loop Totem · Test</title>
+<style>
+:root{
+  --bg:#F6F6F4;--surface:#FFFFFF;--subtle:#EEEEEA;--sunken:#E6E6E1;--scrim:rgba(28,28,26,.32);
+  --t1:#1C1C1A;--t2:#6B6B66;--t3:#9C9C96;--td:#C2C2BC;--on:#FFFFFF;
+  --line:#E3E3DF;--line2:#CBCBC5;--accent:#1C1C1A;--accent-sub:#EAEAE5;
+  --free:#B9B9B3;--reward:#A08C64;--reward-sub:#F3EFE6;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:28px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t1);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{min-height:100dvh}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.screen{flex:1;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 24px 16px}
+.screen.with-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.stack{display:flex;flex-direction:column;gap:16px}
+.flex{flex:1}
+.center{text-align:center;align-items:center}
+.eyebrow{font-size:13px;color:var(--t2)}
+.large{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.3px;margin:0}
+.title1{font-size:28px;line-height:34px;font-weight:700;margin:0}
+.title2{font-size:22px;line-height:28px;font-weight:600;margin:0}
+.title3{font-size:20px;line-height:25px;font-weight:600;margin:0}
+.body{font-size:17px;line-height:22px;margin:0}
+.sub{font-size:15px;line-height:20px;color:var(--t2);margin:0}
+.foot{font-size:13px;line-height:18px;color:var(--t2);margin:0}
+.overline{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.7px;color:var(--t2);text-transform:uppercase;padding:8px 4px 0}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 -12px 8px;position:relative}
+.nav .side{min-width:80px;display:flex;align-items:center;gap:2px;font-size:17px;padding:10px 12px}
+.nav .side.r{justify-content:flex-end;font-weight:600}
+.nav .t{position:absolute;left:104px;right:104px;text-align:center;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:999px;font-size:17px;font-weight:600;width:100%}
+.btn.p{background:var(--accent);color:var(--on)}
+.btn.s{border:1.5px solid var(--line2)}
+.btn.q{background:var(--accent-sub)}
+.btn.x{height:44px}
+.btn:disabled{background:var(--subtle);color:var(--td);border-color:transparent}
+.actions{display:flex;flex-direction:column;gap:8px;padding-top:12px}
+.link{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:500;padding:6px 4px;align-self:flex-start}
+.link.muted{color:var(--t2)}
+.group{background:var(--surface);border-radius:var(--r-lg);overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;min-height:56px;padding:12px 16px;position:relative;width:100%;text-align:left}
+.row+.row::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+.row .tx{flex:1;min-width:0}
+.row .tt{font-size:17px;line-height:22px}
+.row .st{font-size:13px;line-height:18px;color:var(--t2)}
+.row .val{color:var(--t2);font-size:17px}
+.row.dis{opacity:.45}
+.el{width:28px;height:28px;border-radius:50%;flex:none;border:8.5px solid var(--t1)}
+.el.s{width:20px;height:20px;border-width:6px}
+.el.l{width:48px;height:48px;border-width:14px}
+.el.free{border-width:3px;border-color:var(--free)}
+.el.s.free{border-width:2px}
+.el.l.free{border-width:5px}
+.el.open{border-style:dashed;border-width:4.5px}
+.el.l.open{border-width:7px}
+.el.reward{border-color:var(--reward)}
+.el.off{border-width:3px;border-color:var(--td)}
+.sel{width:24px;height:24px;border-radius:50%;flex:none;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center}
+.sel.on{background:var(--accent);border-color:var(--accent)}
+.sel.on::after{content:"";width:10px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:translateY(-1px) rotate(-45deg)}
+.sel.off{border-color:var(--td)}
+.ico{width:22px;height:22px;flex:none}
+.chev{width:18px;height:18px;color:var(--t3);flex:none}
+.slots{display:flex;gap:10px}
+.slots i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2)}
+.slots i.on{background:var(--t1);border-color:var(--t1)}
+.ring{width:220px;height:220px;border-radius:50%;background:var(--subtle);display:flex;align-items:center;justify-content:center;position:relative;margin:8px auto}
+.ring::before{content:"";position:absolute;inset:26px;border-radius:50%;border:1.5px solid var(--line)}
+.ring b{width:104px;height:104px;border-radius:50%;border:26px solid var(--t1)}
+.ring.reward{background:var(--reward-sub)}.ring.reward b{border-color:var(--reward)}
+.ring.err::before{display:none}.ring.err b{border:26px dashed var(--td)}
+.ring.ok i{position:absolute;right:26px;bottom:26px;width:48px;height:48px;border-radius:50%;background:var(--accent);border:4px solid var(--surface);display:flex;align-items:center;justify-content:center}
+.ring.ok i::after{content:"";width:16px;height:9px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:translateY(-2px) rotate(-45deg)}
+.ring.small{width:150px;height:150px}.ring.small::before{inset:18px}.ring.small b{width:72px;height:72px;border-width:18px}.ring.small.ok i{right:14px;bottom:14px;width:40px;height:40px}
+.ring.pulse b{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.ring.pulse b{animation:none}}
+.banner,.hint{display:flex;gap:12px;align-items:center;background:var(--subtle);border-radius:var(--r-md);padding:12px 16px;font-size:15px;line-height:20px}
+.hint{align-items:flex-start;font-size:13px;line-height:18px;color:var(--t2)}
+.reward-card{display:flex;gap:16px;align-items:center;background:var(--reward-sub);border-radius:var(--r-lg);padding:20px}
+.reward-card .ov{font-size:12px;font-weight:600;letter-spacing:.7px;color:var(--reward)}
+.steps{display:flex;flex-direction:column;gap:10px}
+.steps .bars{display:flex;gap:6px}.steps .bars i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps .bars i.on{background:var(--accent)}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:12px;font-weight:500;color:var(--t2)}
+.field input,.field textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;font-size:17px;outline:none;resize:none}
+.field input:focus,.field textarea:focus{border:2px solid var(--accent);padding:13px 15px}
+.field input::placeholder,.field textarea::placeholder{color:var(--t3)}
+.seg{display:flex;background:var(--subtle);border-radius:999px;padding:3px}
+.seg button{flex:1;height:34px;border-radius:999px;font-size:15px;font-weight:600;color:var(--t2)}
+.seg button.on{background:var(--surface);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.toggle{width:51px;height:31px;border-radius:16px;background:var(--sunken);position:relative;flex:none;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:left .2s}
+.toggle.on{background:var(--accent)}.toggle.on::after{left:22px}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:24px 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:7px 8px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center;z-index:5}
+.tabs .in{display:flex;width:100%;max-width:480px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:var(--t3)}
+.tabs button.on{color:var(--t1)}
+.tabs svg{width:26px;height:26px}
+.overlay{position:fixed;inset:0;background:var(--scrim);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease-out}
+.overlay.mid{align-items:center;padding:24px}
+.sheet{background:var(--surface);width:100%;max-width:480px;border-radius:var(--r-xl) var(--r-xl) 0 0;max-height:92dvh;display:flex;flex-direction:column;animation:up .28s ease-out}
+.sheet .grip{width:36px;height:5px;border-radius:3px;background:var(--line2);margin:8px auto 4px}
+.sheet .sc{overflow:auto;padding:4px 24px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:16px}
+.sheet .nav{margin:0 -12px}
+.sheet .group{border:1px solid var(--line)}
+.dialog{background:var(--surface);border-radius:var(--r-xl);padding:24px 24px 16px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:20px;box-shadow:0 8px 32px rgba(0,0,0,.12);animation:pop .2s ease-out}
+.dialog .btn{height:48px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:.4}}@keyframes pop{from{transform:scale(.96);opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--t1);color:#fff;padding:10px 16px;border-radius:999px;font-size:15px;z-index:40;animation:fade .2s}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--t2);word-break:break-all}
+details summary{cursor:pointer;color:var(--t2);font-size:15px;list-style:none;padding:6px 4px}
+details summary::-webkit-details-marker{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px}
+.stat{display:flex;justify-content:space-between;padding:14px 16px;font-size:17px}
+.stat+.stat{border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(()=>{
+/* ---------- Grundlagen ---------- */
+const KEY='olt-test-v1', MAXSTACK=7, MAXOPEN=3, MODE_TTL=45*60*1000;
+const ELEMENTS=['1','2','3','4','5','6','7'];
+const SUGGEST=['Spaziergang','Zeit für ein Hobby','Freunde treffen','Kinoabend','Etwas Gutes kochen'];
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtDate=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const newDay=()=>({date:today(),started:false,closed:false,done:[],note:''});
+const fresh=()=>({v:1,onboarded:false,tasks:[],links:{},reward:{enabled:true,title:''},day:newDay(),mode:null,log:[]});
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load();
+const ui={tab:'heute',view:null,arg:null,sheet:null,dialog:null,toast:null,addSeg:'speicher',showList:false,ob:0};
+function log(type,data){S.log.push(Object.assign({t:new Date().toISOString(),type},data||{}));if(S.log.length>8000)S.log.splice(0,S.log.length-8000)}
+
+/* ---------- Abfragen ---------- */
+const task=id=>S.tasks.find(t=>t.id===id);
+const elementOf=id=>Object.keys(S.links).find(e=>S.links[e]===id)||null;
+const stack=()=>S.tasks.filter(t=>t.status==='heute'||t.status==='offen');
+const store=()=>S.tasks.filter(t=>t.status==='speicher');
+const unlinked=()=>stack().filter(t=>!elementOf(t.id));
+const yesterdayPending=()=>S.day.date!==today()&&S.day.started&&!S.day.closed;
+const modeActive=()=>S.mode&&(Date.now()-S.mode.ts<MODE_TTL)?S.mode:null;
+function cleanLinks(){for(const e of Object.keys(S.links)){const t=task(S.links[e]);if(!t||t.status==='speicher'||t.status==='erledigt')delete S.links[e]}}
+function rollover(){if(S.day.date!==today()&&!(S.day.started&&!S.day.closed)){S.day=newDay();}}
+
+/* ---------- Icons ---------- */
+const I={
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+more:'<circle cx="12" cy="12" r="10"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="m9 18 6-6-6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',up:'<path d="m18 15-6-6-6 6"/>',left:'<path d="m15 18-6-6 6-6"/>',
+nfc:'<path d="M6 8.32a7.43 7.43 0 0 1 0 7.36M9.46 6.21a11.76 11.76 0 0 1 0 11.58M12.91 4.1a15.91 15.91 0 0 1 .01 15.8M16.37 2a20.16 20.16 0 0 1 0 20"/>',
+trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',layers:'<path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+unlink:'<path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71M5.17 11.75l-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71M8 2v3M2 8h3M16 22v-3M22 16h-3"/>',
+inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/>',
+clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',chart:'<path d="M3 3v18h18M7 16v-3M12 16V8M17 16v-6"/>'};
+const ic=(n,cls,st)=>'<svg class="'+(cls||'ico')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(st||1.75)+'" stroke-linecap="round" stroke-linejoin="round" '+(cls==='chev'?'':'')+'>'+I[n]+'</svg>';
+
+/* ---------- Bausteine ---------- */
+const elState=t=>!t?'free':(elementOf(t.id)?(t.status==='offen'?'open':'linked'):'free');
+const el=(st,size)=>'<span class="el '+(size||'')+' '+({free:'free',linked:'',open:'open',reward:'reward',off:'off'}[st]||'')+'"></span>';
+function row(o){const tag=o.act?'button':'div';return '<'+tag+' class="row'+(o.dis?' dis':'')+'"'+(o.act?' data-act="'+o.act+'" data-arg="'+esc(o.arg||'')+'"':'')+(o.dis?' disabled':'')+'>'+
+ (o.sel!=null?'<span class="sel '+(o.sel===true?'on':o.sel==='off'?'off':'')+'"></span>':'')+(o.el?el(o.el):'')+(o.icon?ic(o.icon):'')+
+ '<span class="tx"><div class="tt">'+esc(o.title)+'</div>'+(o.sub?'<div class="st">'+esc(o.sub)+'</div>':'')+'</span>'+
+ (o.val?'<span class="val">'+esc(o.val)+'</span>':'')+(o.toggle!=null?'<span class="toggle'+(o.toggle?' on':'')+'"></span>':'')+(o.plus?ic('plus','ico'):'')+(o.chev?ic('chev','chev'):'')+'</'+tag+'>';}
+const group=rows=>rows.length?'<div class="group">'+rows.join('')+'</div>':'';
+const btn=(label,act,kind,o)=>'<button class="btn '+(kind||'p')+'" data-act="'+act+'" data-arg="'+esc((o&&o.arg)||'')+'"'+(o&&o.dis?' disabled':'')+'>'+(o&&o.icon?ic(o.icon):'')+esc(label)+'</button>';
+const nav=(l,lact,t,r,ract,back)=>'<div class="nav">'+(l?'<button class="side" data-act="'+lact+'">'+(back?ic('left','ico',2):'')+esc(l)+'</button>':'<span class="side"></span>')+'<div class="t">'+esc(t||'')+'</div>'+(r?'<button class="side r" data-act="'+ract+'">'+esc(r)+'</button>':'<span class="side r"></span>')+'</div>';
+const slots=n=>'<div class="stack" style="gap:8px"><div class="slots">'+Array.from({length:MAXSTACK},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</div><p class="foot">'+(n>=MAXSTACK?'Alle Plätze auf dem Stab sind belegt':'Platz auf dem Stab')+'</p></div>';
+const steps=k=>'<div class="steps"><div class="bars">'+[1,2,3].map(i=>'<i class="'+(i<=k?'on':'')+'"></i>').join('')+'</div><p class="foot">'+['Erledigt','Noch offen','Fertig'][k-1]+' · Schritt '+k+' von 3</p></div>';
+const ring=(kind,small,pulse)=>'<div class="ring '+(kind||'')+(small?' small':'')+(pulse?' pulse':'')+'"><b></b>'+(kind==='ok'?'<i></i>':'')+'</div>';
+const hint=(t,i)=>'<div class="hint">'+ic(i||'info')+'<span>'+t+'</span></div>';
+const rewardCard=(over,title,text)=>'<div class="reward-card">'+el('reward','l')+'<div class="stack" style="gap:4px"><div class="ov">'+esc(over)+'</div><div class="title3">'+esc(title)+'</div>'+(text?'<p class="sub">'+esc(text)+'</p>':'')+'</div></div>';
+const tabs=()=>'<nav class="tabs"><div class="in">'+[['heute','Heute','sun'],['aufgaben','Aufgaben','list'],['belohnung','Belohnung','gift'],['mehr','Mehr','more']].map(([k,l,i])=>'<button class="'+(ui.tab===k?'on':'')+'" data-act="tab" data-arg="'+k+'">'+ic(i,'',1.75)+l+'</button>').join('')+'</div></nav>';
+const tagUrl=e=>location.origin+location.pathname+'?e='+e;
+
+/* ---------- Screens ---------- */
+function vOnboarding(){
+ const o=ui.ob;
+ if(o===0)return '<div class="screen"><div class="flex"></div>'+ring('',false,true)+'<div class="stack"><h1 class="title1">Willkommen</h1><p class="body" style="color:var(--t2)">Das Totem zeigt deine Aufgaben auf dem Schreibtisch. Die App brauchst du nur morgens zum Planen und abends zum Abschließen.</p></div><div class="flex"></div><div class="actions">'+btn('Weiter','ob-next')+'</div></div>';
+ if(o===1)return '<div class="screen"><div class="stack" style="padding-top:16px"><h1 class="title1">So arbeiten App und Totem zusammen</h1>'+group([row({el:'free',title:'Morgens planen',sub:'Du wählst bis zu sieben Aufgaben und verknüpfst jede mit einem Element.'}),row({el:'linked',title:'Tagsüber am Totem',sub:'Du nimmst ein Element vom Stab, arbeitest und legst es in „Erledigt“.'}),row({el:'open',title:'Abends abschließen',sub:'Du bestätigst Erledigtes und wählst, was mit in morgen geht.'})])+hint('Zum Scannen hältst du ein Element an die obere Kante deines iPhones und tippst auf die Mitteilung.','nfc')+'</div><div class="flex"></div><div class="actions">'+btn('Weiter','ob-next')+'</div></div>';
+ return '<div class="screen"><div class="stack" style="padding-top:16px"><h1 class="title1">Worauf freust du dich am Feierabend?</h1><p class="sub">Das Belohnungselement liegt ganz unten auf dem Stab. Die Belohnung ist optional und gilt jeden Abend, egal wie viel du geschafft hast.</p><div class="field"><label>Belohnung</label><input id="ob-reward" placeholder="z. B. Spaziergang" value="'+esc(S.reward.title)+'"></div><div class="chips">'+SUGGEST.map(s=>'<button data-act="ob-sugg" data-arg="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div></div><div class="flex"></div><div class="actions">'+btn('Tag planen','ob-done')+btn('Ohne Belohnung','ob-skip','q x')+'</div></div>';
+}
+function vHeute(){
+ const d=S.day;let h='<div class="screen with-tabs"><div class="stack">';
+ if(yesterdayPending()){
+  h+='<p class="eyebrow">'+fmtDate(today())+'</p><h1 class="large">Heute</h1><div class="flex"></div></div><div class="empty">'+el('open','l')+'<h2 class="title2">Gestern ist noch offen</h2><p class="sub">Der Tag vom '+esc(fmtDate(d.date))+' wurde nicht abgeschlossen. Schließe ihn kurz ab, dann planst du heute.</p></div><div class="flex"></div><div class="actions">'+btn('Gestern abschließen','feier-start',null,{icon:'moon'})+'</div></div>';return h;}
+ h+='<p class="eyebrow">'+fmtDate(d.date)+'</p><h1 class="large">Heute</h1>';
+ if(d.closed){h+='</div><div class="flex"></div><div class="empty">'+el('open','l')+'<h2 class="title2">Feierabend.</h2><p class="sub">'+(stack().length?(stack().length===1?'Morgen wartet eine Aufgabe':'Morgen warten '+stack().length+' Aufgaben')+' aus „Noch offen“. Du übernimmst sie beim Planen.':'Morgen planst du neu.')+'</p></div><div class="flex"></div></div>';return h;}
+ if(d.started){
+  const st=stack(),ul=unlinked();
+  if(!ui.showList){h+='</div><div class="flex"></div><div class="empty">'+el(st.length?'linked':'free','l')+'<h2 class="title2">Dein Stapel steht.</h2><p class="sub">'+(st.length===1?'Eine Aufgabe liegt':(st.length+' Aufgaben liegen'))+' auf dem Stab. Die App brauchst du erst wieder zum Feierabend.</p></div>'+
+   '<button class="link muted" style="align-self:center" data-act="list-toggle">'+ic('down')+'Aufgaben ansehen</button>'+(ul.length?hint((ul.length===1?'Eine Aufgabe hat':ul.length+' Aufgaben haben')+' noch kein Element. <u data-act="link-start">Jetzt verknüpfen</u>','nfc'):'')+'<div class="flex"></div>';}
+  else{h+='<p class="sub">Auf dem Stab</p>'+group(st.map(t=>row({el:elState(t),title:t.title,sub:elementOf(t.id)?(t.status==='offen'?'von gestern':''):'noch ohne Element',act:'card-task',arg:t.id})).concat(S.reward.enabled&&S.reward.title?[row({el:'reward',title:S.reward.title,sub:'Belohnungselement',act:'card',arg:'b'})]:[]))+'<button class="link muted" data-act="list-toggle">'+ic('up')+'Weniger anzeigen</button></div><div class="flex"></div>';}
+  h+='<div class="actions">'+btn('Feierabend','feier-start','s',{icon:'moon'})+'</div></div>';return h;}
+ // Planen
+ const st=stack(),off=st.filter(t=>t.status==='offen'),neu=st.filter(t=>t.status==='heute');
+ if(!st.length){h+='</div><div class="flex"></div><div class="empty">'+el('free','l')+'<h2 class="title2">Noch nichts geplant.</h2><p class="sub">Wähle aus, was heute auf den Stab kommt.</p></div><div class="flex"></div><div class="actions">'+btn('Tag planen','add-open')+'</div></div>';return h;}
+ h+='<p class="sub">Wähle aus, was heute auf den Stab kommt.</p>'+slots(st.length);
+ if(off.length)h+='<div class="overline">Von gestern</div>'+group(off.map(t=>row({sel:true,el:'open',title:t.title,sub:'Element liegt in „Noch offen“',act:'plan-remove',arg:t.id})));
+ if(neu.length)h+='<div class="overline">Neu für heute</div>'+group(neu.map(t=>row({sel:true,el:elState(t),title:t.title,sub:elementOf(t.id)?'verknüpft':'noch ohne Element',act:'plan-remove',arg:t.id})));
+ h+=(st.length<MAXSTACK?'<button class="link" data-act="add-open">'+ic('plus')+'Aufgabe hinzufügen</button>':hint('Alle sieben Plätze sind belegt. Nimm eine Aufgabe heraus, um eine neue hinzuzufügen. Sie wartet dann im Speicher.'));
+ h+='<p class="foot">Antippen nimmt eine Aufgabe wieder heraus.</p></div><div class="flex"></div><div class="actions">'+(unlinked().length?btn('Elemente verknüpfen','link-start',null,{icon:'nfc'}):btn('Stapel steht','day-start'))+'</div></div>';return h;}
+function vLink(){
+ const m=modeActive();const e=m&&m.pendingE;const ul=unlinked();
+ if(e){const others=ul;return '<div class="screen">'+nav('Abbrechen','link-cancel','Verknüpfen')+'<div class="stack">'+ring('ok',true)+'<h2 class="title2" style="text-align:center">Element '+esc(e)+' erkannt</h2><p class="sub" style="text-align:center">Welche Aufgabe gehört dazu?</p>'+group(others.map(t=>row({el:'free',title:t.title,act:'link-choose',arg:t.id})))+hint('Die Reihenfolge legst du am Stab fest, nicht in der App.')+'</div></div>';}
+ if(!ul.length)return '<div class="screen">'+nav(null,null,'Verknüpfen')+'<div class="stack">'+ring('ok',true)+'<h2 class="title2" style="text-align:center">Alle Aufgaben haben ein Element</h2><p class="sub" style="text-align:center">Stecke die Elemente auf den Stab. Das Belohnungselement bleibt ganz unten.</p>'+group(stack().map(t=>row({el:elState(t),title:t.title,sub:'Element '+elementOf(t.id)+(t.status==='offen'?' · von gestern':'')})))+'</div><div class="flex"></div><div class="actions">'+btn('Fertig','link-done')+'</div></div>';
+ return '<div class="screen">'+nav('Abbrechen','link-cancel','Verknüpfen')+(m&&m.last?'<div class="banner">'+el('linked','s')+'Verknüpft: '+esc(m.last)+'</div>':'')+'<div class="flex"></div>'+ring('',false,true)+'<div class="stack center"><h2 class="title2">Nimm '+(m&&m.last?'das nächste':'ein freies')+' Element</h2><p class="sub">Halte es an die obere Kante deines iPhones und tippe auf die Mitteilung, die erscheint. '+(ul.length===1?'Noch eine Aufgabe':'Noch '+ul.length+' Aufgaben')+' ohne Element.</p></div><div class="flex"></div>'+testScan()+(m&&m.last?'<div class="actions">'+btn('Später weiter','link-later','q x')+'</div>':'')+'</div>';}
+function testScan(){return '<details><summary>Ohne Tag testen ⌄</summary><div class="chips" style="padding-top:8px">'+ELEMENTS.map(e=>'<button data-act="sim" data-arg="'+e+'">Element '+e+'</button>').join('')+'<button data-act="sim" data-arg="b">Belohnung</button></div></details>';}
+function vFeier(){
+ const m=modeActive()||{step:1};const st=stack();const pend=yesterdayPending();
+ if(m.step===1){const done=S.day.done.map(task).filter(Boolean);return '<div class="screen">'+nav('Abbrechen','feier-cancel','Feierabend')+'<div class="stack">'+steps(1)+'<h2 class="title2">Was hast du erledigt?</h2><p class="sub">Halte nacheinander die Elemente aus der Ablage „Erledigt“ an dein iPhone und tippe jeweils auf die Mitteilung.</p>'+
+  (m.banner?'<div class="banner">'+el('linked','s')+esc(m.banner)+'</div>':'')+(done.length?'<div class="overline">Erledigt</div>'+group(done.map(t=>row({sel:true,title:t.title}))):ring('',true,true)+'<p class="sub" style="text-align:center">Nichts erledigt? Das ist in Ordnung. Tippe auf Weiter.</p>')+
+  '<details><summary>Element nicht scannbar? Von Hand bestätigen ⌄</summary><div style="padding-top:8px">'+group(st.map(t=>row({sel:S.day.done.includes(t.id),title:t.title,act:'feier-manual',arg:t.id})))+'</div></details>'+testScan()+'</div><div class="flex"></div><div class="actions">'+btn('Weiter','feier-2')+'</div></div>';}
+ if(m.step===2){const cand=st.filter(t=>!S.day.done.includes(t.id));const keep=m.keep||[];
+  if(!cand.length)return vFeierAblage();
+  return '<div class="screen">'+nav('Zurück','feier-back','Feierabend',null,null,true)+'<div class="stack">'+steps(2)+'<h2 class="title2">Was nimmst du mit in morgen?</h2><p class="sub">Bis zu drei Aufgaben. Ihr Element bleibt verknüpft.</p>'+group(cand.map(t=>{const on=keep.includes(t.id);const full=!on&&keep.length>=MAXOPEN;return row({sel:on?true:(full?'off':false),title:t.title,act:full?null:'feier-keep',arg:t.id,dis:full});}))+hint(keep.length>=MAXOPEN?'Die drei Plätze in „Noch offen“ sind belegt. Weitere Aufgaben warten im Speicher.':'Nicht gewählte Aufgaben warten im Speicher, ihr Element wird frei.','inbox')+'</div><div class="flex"></div><div class="actions">'+btn('Weiter','feier-ablage')+'</div></div>';}
+ if(m.step===25)return vFeierAblage();
+ const done=S.day.done.map(task).filter(Boolean);const keepN=(m.keep||[]).length;
+ return '<div class="screen">'+nav(null,null,'Feierabend')+'<div class="stack">'+steps(3)+'<h2 class="title2">'+(done.length?'Geschafft '+(pend?'gestern':'heute'):'Feierabend')+'</h2>'+(done.length?group(done.map(t=>row({title:t.title}))):'<p class="body" style="color:var(--t2)">'+(pend?'Gestern':'Heute')+' ist nichts in „Erledigt“ gelandet. Das ist in Ordnung.</p>')+
+  (S.reward.enabled&&S.reward.title?rewardCard('Deine Belohnung',S.reward.title,'Nimm dir dein Belohnungselement vom Stab.'):'')+(keepN?'<p class="sub">Morgen '+(keepN===1?'wartet eine Aufgabe':'warten '+keepN+' Aufgaben')+' aus „Noch offen“.</p>':'')+
+  '<details><summary>Testnotiz (optional, nur fürs Protokoll) ⌄</summary><div class="field" style="padding-top:8px"><textarea id="note" rows="3" placeholder="Wie lief der Tag mit dem Totem?">'+esc(S.day.note)+'</textarea></div></details></div><div class="flex"></div><div class="actions">'+btn('Tag beenden','feier-end')+'</div></div>';}
+function vFeierAblage(){const m=modeActive()||{};const st=stack();const keep=(m.keep||[]).map(task).filter(Boolean);const rest=st.filter(t=>!S.day.done.includes(t.id)&&!(m.keep||[]).includes(t.id));const done=S.day.done.map(task).filter(Boolean);
+ return '<div class="screen">'+nav('Zurück','feier-back','Feierabend',null,null,true)+'<div class="stack">'+steps(2)+'<h2 class="title2">Lege die Elemente ab</h2>'+(keep.length?'<div class="overline">In „Noch offen“</div>'+group(keep.map(t=>row({el:'open',title:t.title,sub:'Element '+(elementOf(t.id)||'–')}))):'')+
+ ((rest.length||done.length)?'<div class="overline">Zu den freien Elementen</div>'+group(done.map(t=>row({el:'free',title:t.title,sub:'erledigt · Element '+(elementOf(t.id)||'–')})).concat(rest.map(t=>row({el:'free',title:t.title,sub:'wartet im Speicher · Element '+(elementOf(t.id)||'–')})))):'')+'</div><div class="flex"></div><div class="actions">'+btn('Erledigt','feier-3')+'</div></div>';}
+function vAufgaben(){const st=stack(),sp=store(),dn=S.tasks.filter(t=>t.status==='erledigt').slice(-5).reverse();
+ if(!S.tasks.length)return '<div class="screen with-tabs"><h1 class="large">Aufgaben</h1><div class="flex"></div><div class="empty">'+el('free','l')+'<h2 class="title2">Noch keine Aufgaben</h2><p class="sub">Lege deine erste Aufgabe an. Pflicht ist nur ein Titel.</p></div><div class="flex"></div><div class="actions">'+btn('Neue Aufgabe','add-new',null,{icon:'plus'})+'</div></div>';
+ return '<div class="screen with-tabs"><div class="stack"><h1 class="large">Aufgaben</h1><p class="sub">Alles, was nicht heute dran ist, wartet hier.</p>'+(st.length?'<div class="overline">Heute auf dem Stab</div>'+group(st.map(t=>row({el:elState(t),title:t.title,sub:t.status==='offen'?'von gestern':(elementOf(t.id)?'':'noch ohne Element'),chev:true,act:'edit',arg:t.id}))):'')+
+ (sp.length?'<div class="overline">Im Speicher</div>'+group(sp.map(t=>row({title:t.title,chev:true,act:'edit',arg:t.id}))):'')+'<button class="link" data-act="add-new">'+ic('plus')+'Neue Aufgabe</button>'+(dn.length?'<div class="overline">Zuletzt erledigt</div>'+group(dn.map(t=>row({title:t.title,sub:t.doneAt?new Date(t.doneAt).toLocaleDateString('de-DE'):''}))):'')+'</div></div>';}
+function vEdit(){const t=task(ui.arg);if(!t){ui.view=null;return vAufgaben();}const e=elementOf(t.id);const onStack=t.status==='heute'||t.status==='offen';
+ return '<div class="screen">'+nav('Aufgaben','edit-close','',  'Fertig','edit-save',true)+'<div class="stack"><div class="field"><label>Titel</label><input id="ed-title" value="'+esc(t.title)+'"></div><div class="field"><label>Beschreibung (optional)</label><textarea id="ed-desc" rows="4" placeholder="Notizen, Seitenzahlen, Links …">'+esc(t.desc)+'</textarea></div>'+
+ (t.status!=='erledigt'?(e?'<div class="overline">Element</div>'+group([row({el:t.status==='offen'?'open':'linked',title:'Element '+e,sub:t.status==='offen'?'liegt in „Noch offen“':'auf dem Stab'}),row({icon:'unlink',title:'Element lösen',act:'ask-unlink',arg:t.id})]):'')+
+ group([row({title:'Für heute auswählen',toggle:onStack,act:'edit-today',arg:t.id})]):'')+'<button class="link muted" data-act="ask-delete" data-arg="'+t.id+'">'+ic('trash')+'Aufgabe löschen</button></div></div>';}
+function vBelohnung(){const r=S.reward;return '<div class="screen with-tabs"><div class="stack"><h1 class="large">Belohnung</h1><p class="sub">Das Belohnungselement liegt ganz unten auf dem Stab.</p>'+group([row({title:'Belohnung nutzen',toggle:r.enabled,act:'rw-toggle'})])+
+ (r.enabled?(r.title?rewardCard('Deine Belohnung',r.title,'Deine Belohnung für heute.'):'')+'<div class="field"><label>Belohnung</label><input id="rw-title" placeholder="z. B. Spaziergang" value="'+esc(r.title)+'"></div><div class="chips">'+SUGGEST.map(s=>'<button data-act="rw-sugg" data-arg="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>'+hint('Die Belohnung gibt es jeden Abend, unabhängig davon, wie viel du geschafft hast.','gift'):'<div class="empty">'+el('off','l')+'<h2 class="title2">Belohnung ist aus</h2><p class="sub">Der Feierabend endet ohne Belohnung. Das Element kann trotzdem auf dem Stab liegen.</p></div>')+'</div></div>';}
+function vMehr(){return '<div class="screen with-tabs"><div class="stack"><h1 class="large">Mehr</h1><div class="overline">Elemente</div>'+group([row({icon:'layers',title:'Elemente & Tags',sub:'Welche Adresse auf welchen Tag gehört',chev:true,act:'view',arg:'tags'})])+
+ '<div class="overline">Test</div>'+group([row({icon:'chart',title:'Testprotokoll',sub:'Scans, App-Öffnungen, Export',chev:true,act:'view',arg:'protokoll'}),row({icon:'info',title:'So funktioniert es',chev:true,act:'ob-again'}),row({icon:'trash',title:'Alle Daten löschen',chev:true,act:'ask-reset'})])+
+ '<p class="foot" style="text-align:center">Testversion. Keine Anmeldung, keine Mitteilungen. Alles bleibt in Safari auf diesem Gerät.</p></div></div>';}
+function vTags(){return '<div class="screen">'+nav('Mehr','view-close','Elemente & Tags',null,null,true)+'<div class="stack"><p class="sub">Beschreibe jeden Tag mit „NFC Tools“ als URL-Eintrag mit der Adresse darunter. Das Belohnungselement bekommt die Adresse mit „b“.</p>'+
+ group(ELEMENTS.map(e=>{const t=task(S.links[e]);return '<div class="row">'+el(t?(t.status==='offen'?'open':'linked'):'free')+'<span class="tx"><div class="tt">Element '+e+(t?' · '+esc(t.title):'')+'</div><div class="mono">'+esc(tagUrl(e))+'</div></span><button data-act="copy" data-arg="'+esc(tagUrl(e))+'" aria-label="Kopieren">'+ic('clip')+'</button></div>';}).concat(['<div class="row">'+el('reward')+'<span class="tx"><div class="tt">Belohnungselement</div><div class="mono">'+esc(tagUrl('b'))+'</div></span><button data-act="copy" data-arg="'+esc(tagUrl('b'))+'" aria-label="Kopieren">'+ic('clip')+'</button></div>']))+
+ hint('Wichtig: Öffne die App immer in Safari, nicht vom Home-Bildschirm. Nur so teilen Scans und App denselben Speicher.')+'<div class="overline">Scan ausprobieren</div>'+testScan()+'</div></div>';}
+function stats(){const d=today();const L=S.log.filter(x=>x.t.slice(0,10)===d||new Date(x.t).toDateString()===new Date().toDateString());const c=k=>L.filter(x=>x.type===k).length;
+ return {opens:c('open'),opensScan:L.filter(x=>x.type==='open'&&x.src==='scan').length,scans:c('scan'),cards:L.filter(x=>x.type==='scan'&&x.mode==='keiner').length,links:c('link'),done:L.filter(x=>x.type==='day_end').reduce((a,x)=>a+(x.done||0),0)};}
+function vProtokoll(){const s=stats();return '<div class="screen">'+nav('Mehr','view-close','Testprotokoll',null,null,true)+'<div class="stack"><p class="sub">Nur für deinen Test. In der App selbst gibt es bewusst keine Statistik.</p><div class="overline">Heute</div><div class="group">'+
+ [['App geöffnet',s.opens],['davon durch einen Scan',s.opensScan],['Scans gesamt',s.scans],['Nachsehen tagsüber',s.cards],['Verknüpfungen',s.links],['Erledigt bestätigt',s.done]].map(([l,v])=>'<div class="stat"><span>'+l+'</span><span style="color:var(--t2)">'+v+'</span></div>').join('')+'</div>'+
+ '<div class="overline">Gesamt</div><div class="group"><div class="stat"><span>Einträge im Protokoll</span><span style="color:var(--t2)">'+S.log.length+'</span></div><div class="stat"><span>Abgeschlossene Tage</span><span style="color:var(--t2)">'+S.log.filter(x=>x.type==='day_end').length+'</span></div></div>'+
+ '<div class="actions">'+btn('Als CSV exportieren','export-csv','q',{icon:'download'})+btn('Als JSON kopieren','export-json','q x',{icon:'clip'})+'</div></div></div>';}
+
+/* ---------- Sheets & Dialoge ---------- */
+function sheetAdd(){const sp=store();const full=stack().length>=MAXSTACK;const seg='<div class="seg"><button class="'+(ui.addSeg==='speicher'?'on':'')+'" data-act="seg" data-arg="speicher">Aus dem Speicher</button><button class="'+(ui.addSeg==='neu'?'on':'')+'" data-act="seg" data-arg="neu">Neu</button></div>';
+ let b;if(ui.addSeg==='speicher'){b=seg+(sp.length?'<p class="sub">Tippe an, was heute dazukommt.</p>'+group(sp.map(t=>row({sel:false,title:t.title,act:full?null:'add-pick',arg:t.id,dis:full}))):'<div class="empty">'+el('free','l')+'<h2 class="title3">Der Speicher ist leer</h2><p class="sub">Lege eine neue Aufgabe an.</p></div>'+btn('Neue Aufgabe','seg','q',{arg:'neu',icon:'plus'}))+(full?hint('Alle sieben Plätze sind belegt.'):'');
+  return '<div class="overlay" data-act="sheet-close"><div class="sheet" data-stop><div class="grip"></div><div class="sc">'+nav('Abbrechen','sheet-close','Aufgabe hinzufügen','Fertig','sheet-close')+b+'</div></div></div>';}
+ b=seg+'<div class="field"><label>Titel</label><input id="new-title" placeholder="z. B. Kapitel 2 lesen" autocomplete="off"><p class="foot">Kurz und konkret: Was ist der nächste Schritt?</p></div><div class="field"><label>Beschreibung (optional)</label><textarea id="new-desc" rows="3" placeholder="Notizen, Seitenzahlen, Links …"></textarea></div>'+
+  group([row({title:'Für heute auswählen',toggle:ui.newToday!==false&&!full,act:full?null:'new-today',dis:full})])+btn('Hinzufügen','add-save',null,{dis:false});
+ return '<div class="overlay" data-act="sheet-close"><div class="sheet" data-stop><div class="grip"></div><div class="sc">'+nav('Abbrechen','sheet-close','Aufgabe hinzufügen')+b+'</div></div></div>';}
+function sheetCard(){const e=ui.sheetArg;let b;
+ if(e==='b')b=rewardCard('Belohnungselement',S.reward.enabled&&S.reward.title?S.reward.title:'Belohnung',S.reward.enabled?'Nimm es dir, wenn du Feierabend machst.':'Die Belohnung ist gerade ausgeschaltet.');
+ else{const t=task(S.links[e]);b=t?'<div class="banner" style="background:none;padding:0">'+el(t.status==='offen'?'open':'linked','s')+'<span class="foot">Element '+esc(e)+' erkannt</span></div><h2 class="title2">'+esc(t.title)+'</h2>'+(t.desc?'<p class="body" style="color:var(--t2);white-space:pre-wrap">'+esc(t.desc)+'</p>':'')+'<button class="link muted" data-act="edit-from-card" data-arg="'+t.id+'">'+ic('pencil')+'Bearbeiten</button>'
+  :'<div class="banner" style="background:none;padding:0">'+el('free','s')+'<span class="foot">Element '+esc(e)+' · frei</span></div><h2 class="title2">Dieses Element ist frei</h2><p class="body" style="color:var(--t2)">Es gehört gerade zu keiner Aufgabe. Verknüpfen kannst du es beim Planen.</p>';}
+ return '<div class="overlay" data-act="sheet-close"><div class="sheet" data-stop><div class="grip"></div><div class="sc">'+b+btn('Schließen','sheet-close','q')+'</div></div></div>';}
+function dialog(){const d=ui.dialog;return '<div class="overlay mid"><div class="dialog"><div class="stack" style="gap:8px"><h2 class="title3">'+esc(d.t)+'</h2><p class="sub">'+esc(d.s)+'</p></div><div class="actions" style="padding:0">'+d.b.map(([l,a,k,arg])=>btn(l,a,k||'p',{arg})).join('')+'</div></div></div>';}
+
+/* ---------- Render ---------- */
+function render(){rollover();cleanLinks();save();
+ let h='';const m=modeActive();
+ if(!S.onboarded)h=vOnboarding();
+ else if(m&&m.type==='link')h=vLink();
+ else if(m&&m.type==='feier')h=vFeier();
+ else if(ui.view==='edit')h=vEdit();
+ else if(ui.view==='tags')h=vTags();
+ else if(ui.view==='protokoll')h=vProtokoll();
+ else{h={heute:vHeute,aufgaben:vAufgaben,belohnung:vBelohnung,mehr:vMehr}[ui.tab]()+tabs();}
+ if(ui.sheet==='add')h+=sheetAdd();if(ui.sheet==='card')h+=sheetCard();if(ui.dialog)h+=dialog();
+ if(ui.toast)h+='<div class="toast">'+esc(ui.toast)+'</div>';
+ document.getElementById('app').innerHTML=h;}
+function toast(t){ui.toast=t;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{ui.toast=null;render()},1800);}
+
+/* ---------- Scan ---------- */
+function handleScan(e,src){const m=modeActive();log('scan',{e,mode:m?m.type:'keiner',src});
+ if(m&&m.type==='link'){
+  if(e==='b'){ui.dialog={t:'Das ist dein Belohnungselement',s:'Es gehört ganz unten auf den Stab und bekommt keine Aufgabe.',b:[['Anderes Element scannen','dlg-close']]};return;}
+  const cur=task(S.links[e]);
+  if(cur&&(cur.status==='heute'||cur.status==='offen')){ui.dialog={t:'Schon verknüpft',s:'Element '+e+' gehört zu „'+cur.title+'“. Möchtest du es für eine andere Aufgabe nutzen?',b:[['Neu zuordnen','link-reassign','p',e],['Abbrechen','dlg-close','x']]};return;}
+  if(!unlinked().length){toast('Alle Aufgaben haben schon ein Element');return;}
+  S.mode.pendingE=e;S.mode.ts=Date.now();return;}
+ if(m&&m.type==='feier'&&m.step===1){
+  if(e==='b'){S.mode.banner='Das ist das Belohnungselement';return;}
+  const t=task(S.links[e]);
+  if(t&&(t.status==='heute'||t.status==='offen')){if(!S.day.done.includes(t.id))S.day.done.push(t.id);S.mode.banner='Erkannt: '+t.title;log('confirm_done',{e,task:t.id,via:'scan'});}
+  else S.mode.banner='Element '+e+' ist frei';S.mode.ts=Date.now();return;}
+ if(yesterdayPending()&&S.links[e]&&e!=='b'){const t=task(S.links[e]);ui.dialog={t:'Element von gestern',s:'Element '+e+' gehört noch zu „'+t.title+'“. Der Tag wurde nicht abgeschlossen.',b:[['Gestern abschließen','feier-start'],['Nur ansehen','show-card','x',e]]};return;}
+ ui.sheet='card';ui.sheetArg=e;log('card_view',{e});}
+
+/* ---------- Aktionen ---------- */
+const val=id=>{const n=document.getElementById(id);return n?n.value.trim():''};
+function act(a,arg){
+ switch(a){
+ case 'tab':ui.tab=arg;ui.showList=false;break;
+ case 'ob-next':ui.ob++;break;
+ case 'ob-sugg':S.reward.title=arg;break;
+ case 'ob-done':S.reward.title=val('ob-reward');S.reward.enabled=!!S.reward.title;S.onboarded=true;ui.tab='heute';log('onboarding_done',{reward:!!S.reward.title});break;
+ case 'ob-skip':S.reward.enabled=false;S.onboarded=true;ui.tab='heute';log('onboarding_done',{reward:false});break;
+ case 'ob-again':S.onboarded=false;ui.ob=0;break;
+ case 'add-open':ui.sheet='add';ui.addSeg=store().length?'speicher':'neu';ui.newToday=true;break;
+ case 'add-new':ui.sheet='add';ui.addSeg='neu';ui.newToday=ui.tab==='heute';break;
+ case 'seg':ui.addSeg=arg;break;
+ case 'sheet-close':ui.sheet=null;break;
+ case 'add-pick':{const t=task(arg);if(t&&stack().length<MAXSTACK){t.status='heute';log('plan_add',{task:t.id,from:'speicher'});}if(stack().length>=MAXSTACK)ui.sheet=null;break;}
+ case 'new-today':ui.newToday=ui.newToday===false;break;
+ case 'add-save':{const ti=val('new-title');if(!ti){toast('Gib der Aufgabe einen Titel');return;}const today_=ui.newToday!==false&&stack().length<MAXSTACK;const t={id:uid(),title:ti,desc:val('new-desc'),status:today_?'heute':'speicher',created:new Date().toISOString()};S.tasks.push(t);log('task_create',{task:t.id,today:today_});ui.sheet=null;toast(today_?'Für heute ausgewählt':'Im Speicher');return;}
+ case 'plan-remove':{const t=task(arg);if(t){t.status='speicher';log('plan_remove',{task:t.id});}break;}
+ case 'link-start':S.mode={type:'link',ts:Date.now()};log('link_start');break;
+ case 'link-cancel':S.mode=null;break;
+ case 'link-later':S.mode=null;S.day.started=true;log('day_start',{unlinked:unlinked().length});break;
+ case 'link-choose':{const e=S.mode.pendingE;const t=task(arg);if(e&&t){S.links[e]=t.id;log('link',{e,task:t.id});S.mode.last=t.title;}delete S.mode.pendingE;S.mode.ts=Date.now();break;}
+ case 'link-reassign':{delete S.links[arg];S.mode.pendingE=arg;ui.dialog=null;break;}
+ case 'link-done':S.mode=null;S.day.started=true;ui.tab='heute';log('day_start',{stack:stack().length});break;
+ case 'day-start':S.day.started=true;log('day_start',{stack:stack().length});break;
+ case 'list-toggle':ui.showList=!ui.showList;break;
+ case 'card':ui.sheet='card';ui.sheetArg=arg;break;
+ case 'card-task':{const e=elementOf(arg);if(e){ui.sheet='card';ui.sheetArg=e;}else{ui.view='edit';ui.arg=arg;}break;}
+ case 'show-card':ui.dialog=null;ui.sheet='card';ui.sheetArg=arg;break;
+ case 'edit-from-card':ui.sheet=null;ui.view='edit';ui.arg=arg;break;
+ case 'feier-start':ui.dialog=null;S.mode={type:'feier',step:1,ts:Date.now(),keep:[]};S.day.done=[];log('feier_start',{yesterday:yesterdayPending()});break;
+ case 'feier-cancel':S.mode=null;S.day.done=[];break;
+ case 'feier-manual':{const i=S.day.done.indexOf(arg);if(i>=0)S.day.done.splice(i,1);else{S.day.done.push(arg);log('confirm_done',{task:arg,via:'manual'});}S.mode.ts=Date.now();break;}
+ case 'feier-2':S.mode.step=2;S.mode.banner=null;S.mode.ts=Date.now();break;
+ case 'feier-keep':{const k=S.mode.keep||(S.mode.keep=[]);const i=k.indexOf(arg);if(i>=0)k.splice(i,1);else if(k.length<MAXOPEN)k.push(arg);S.mode.ts=Date.now();break;}
+ case 'feier-ablage':S.mode.step=25;S.mode.ts=Date.now();break;
+ case 'feier-3':S.mode.step=3;S.mode.ts=Date.now();break;
+ case 'feier-back':S.mode.step=S.mode.step===25?(stack().some(t=>!S.day.done.includes(t.id))?2:1):S.mode.step===2?1:2;break;
+ case 'feier-end':{const note=val('note');const keep=S.mode.keep||[];const done=S.day.done.slice();let back=0;
+  for(const t of stack()){if(done.includes(t.id)){t.status='erledigt';t.doneAt=new Date().toISOString();}else if(keep.includes(t.id)){t.status='offen';}else{t.status='speicher';back++;}}
+  cleanLinks();log('day_end',{date:S.day.date,done:done.length,kept:keep.length,returned:back,note});
+  const wasYesterday=S.day.date!==today();S.day.closed=true;S.day.note=note;S.mode=null;if(wasYesterday)S.day=newDay();ui.tab='heute';ui.showList=false;break;}
+ case 'edit':ui.view='edit';ui.arg=arg;break;
+ case 'edit-close':ui.view=null;break;
+ case 'edit-save':{const t=task(ui.arg);const ti=val('ed-title');if(t&&ti){t.title=ti;t.desc=val('ed-desc');}ui.view=null;break;}
+ case 'edit-today':{const t=task(arg);if(!t)break;if(t.status==='heute'||t.status==='offen'){t.status='speicher';}else{if(stack().length>=MAXSTACK){toast('Alle sieben Plätze sind belegt');return;}t.status='heute';}const ti=val('ed-title');if(ti){t.title=ti;t.desc=val('ed-desc');}break;}
+ case 'ask-unlink':ui.dialog={t:'Element lösen?',s:'Die Aufgabe bleibt. Lege das Element zu den freien Elementen.',b:[['Lösen','do-unlink','p',arg],['Abbrechen','dlg-close','x']]};break;
+ case 'do-unlink':{const e=elementOf(arg);if(e){delete S.links[e];log('unlink',{e,task:arg});}const t=task(arg);if(t&&t.status==='offen')t.status='heute';ui.dialog=null;break;}
+ case 'ask-delete':{const t=task(arg);ui.dialog={t:'Aufgabe löschen?',s:'„'+(t?t.title:'')+'“ wird entfernt. Das lässt sich nicht rückgängig machen.',b:[['Löschen','do-delete','p',arg],['Abbrechen','dlg-close','x']]};break;}
+ case 'do-delete':{S.tasks=S.tasks.filter(t=>t.id!==arg);cleanLinks();log('task_delete',{task:arg});ui.dialog=null;ui.view=null;break;}
+ case 'rw-toggle':S.reward.enabled=!S.reward.enabled;break;
+ case 'rw-sugg':S.reward.title=arg;S.reward.enabled=true;break;
+ case 'view':ui.view=arg;break;
+ case 'view-close':ui.view=null;break;
+ case 'copy':navigator.clipboard&&navigator.clipboard.writeText(arg).then(()=>toast('Adresse kopiert'),()=>toast('Kopieren nicht möglich'));return;
+ case 'sim':handleScan(arg,'simuliert');break;
+ case 'ask-reset':ui.dialog={t:'Alle Daten löschen?',s:'Aufgaben, Verknüpfungen, Belohnung und das Testprotokoll werden aus Safari auf diesem Gerät entfernt.',b:[['Alles löschen','do-reset'],['Abbrechen','dlg-close','x']]};break;
+ case 'do-reset':S=fresh();Object.assign(ui,{tab:'heute',view:null,sheet:null,dialog:null,ob:0});break;
+ case 'dlg-close':ui.dialog=null;break;
+ case 'export-csv':{const keys=['t','type','e','mode','src','task','via','done','kept','returned','note','date'];const rows=[keys.join(';')].concat(S.log.map(x=>keys.map(k=>x[k]==null?'':'"'+String(x[k]).replace(/"/g,'""')+'"').join(';')));const blob=new Blob(['﻿'+rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='totem-testprotokoll-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();return;}
+ case 'export-json':{const txt=JSON.stringify({exportiert:new Date().toISOString(),tasks:S.tasks,log:S.log},null,1);navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast('Protokoll kopiert'),()=>toast('Kopieren nicht möglich'));return;}
+ }
+ save();render();}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t)return;
+ if(t.classList.contains('overlay')&&ev.target!==t)return;
+ if(t.disabled)return;
+ // Eingaben vor dem Neuzeichnen sichern
+ if(document.getElementById('rw-title')){const v=val('rw-title');if(v!==S.reward.title&&t.dataset.act!=='rw-sugg'){S.reward.title=v;}}
+ if(document.getElementById('note'))S.day.note=val('note');
+ act(t.dataset.act,t.dataset.arg);});
+document.addEventListener('change',ev=>{if(ev.target.id==='rw-title'){S.reward.title=ev.target.value.trim();save();render();}if(ev.target.id==='ob-reward'){S.reward.title=ev.target.value.trim();save();}});
+
+/* ---------- Start ---------- */
+const params=new URLSearchParams(location.search);const scanned=params.get('e');
+if(scanned){history.replaceState(null,'',location.pathname);}
+log('open',{src:scanned?'scan':'direkt'});
+if(scanned&&S.onboarded&&(ELEMENTS.includes(scanned)||scanned==='b'))handleScan(scanned,'tag');
+save();render();
+// Andere Tabs (jeder Scan öffnet einen neuen) halten den Zustand aktuell
+window.addEventListener('storage',e=>{if(e.key===KEY){S=load();render();}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){S=load();render();}});
+})();
+</script>
+</body>
+</html>
