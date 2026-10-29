@@ -145,6 +145,7 @@ const newDay=()=>({date:today(),started:false,closed:false,done:[],note:''});
 const fresh=()=>({v:1,onboarded:false,tasks:[],links:{},reward:{enabled:true,title:''},day:newDay(),mode:null,log:[]});
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const STORAGE_OK=(()=>{try{localStorage.setItem('olt-probe','1');const ok=localStorage.getItem('olt-probe')==='1';localStorage.removeItem('olt-probe');return ok}catch(e){return false}})();
 let S=load();
 const ui={tab:'heute',view:null,arg:null,sheet:null,dialog:null,toast:null,addSeg:'speicher',showList:false,ob:0};
 function log(type,data){S.log.push(Object.assign({t:new Date().toISOString(),type},data||{}));if(S.log.length>8000)S.log.splice(0,S.log.length-8000)}
@@ -196,6 +197,10 @@ const tabs=()=>'<nav class="tabs"><div class="in">'+[['heute','Heute','sun'],['a
 const tagUrl=e=>location.origin+location.pathname+'?e='+e;
 
 /* ---------- Screens ---------- */
+function vNoData(){return '<div class="screen"><div class="flex"></div><div class="empty">'+el('off','l')+'<h1 class="title2">Hier fehlen deine Daten</h1><p class="sub">Der Scan hat die App in einer Umgebung geöffnet, in der deine Aufgaben nicht gespeichert sind.</p></div>'+
+ '<div class="group">'+row({icon:'info',title:'Privates Fenster?',sub:'Hast du die App in einem privaten Safari-Tab angelegt? Scans öffnen immer einen normalen Tab. Lege die Aufgaben in einem normalen Tab neu an.'})+row({icon:'info',title:'Anderer Browser?',sub:'Ist Chrome oder ein anderer Browser als Standard eingestellt? Dann öffnen Scans dort. Nutze die App in genau diesem Browser.'})+row({icon:'info',title:'Home-Bildschirm?',sub:'Vom Home-Bildschirm gestartet hat die App einen eigenen Speicher. Öffne sie direkt in Safari.'})+'</div>'+
+ (!STORAGE_OK?hint('Dieser Browser erlaubt der Seite gerade nicht, Daten zu speichern. Prüfe in den Einstellungen unter Safari, ob „Alle Cookies blockieren“ aktiv ist.'):'')+
+ '<div class="flex"></div><div class="actions">'+btn('Hier neu einrichten','nodata-ok')+'</div></div>';}
 function vOnboarding(){
  const o=ui.ob;
  if(o===0)return '<div class="screen"><div class="flex"></div>'+ring('',false,true)+'<div class="stack"><h1 class="title1">Willkommen</h1><p class="body" style="color:var(--t2)">Das Totem zeigt deine Aufgaben auf dem Schreibtisch. Die App brauchst du nur morgens zum Planen und abends zum Abschließen.</p></div><div class="flex"></div><div class="actions">'+btn('Weiter','ob-next')+'</div></div>';
@@ -256,7 +261,7 @@ function vBelohnung(){const r=S.reward;return '<div class="screen with-tabs"><di
  (r.enabled?(r.title?rewardCard('Deine Belohnung',r.title,'Deine Belohnung für heute.'):'')+'<div class="field"><label>Belohnung</label><input id="rw-title" placeholder="z. B. Spaziergang" value="'+esc(r.title)+'"></div><div class="chips">'+SUGGEST.map(s=>'<button data-act="rw-sugg" data-arg="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>'+hint('Die Belohnung gibt es jeden Abend, unabhängig davon, wie viel du geschafft hast.','gift'):'<div class="empty">'+el('off','l')+'<h2 class="title2">Belohnung ist aus</h2><p class="sub">Der Feierabend endet ohne Belohnung. Das Element kann trotzdem auf dem Stab liegen.</p></div>')+'</div></div>';}
 function vMehr(){return '<div class="screen with-tabs"><div class="stack"><h1 class="large">Mehr</h1><div class="overline">Elemente</div>'+group([row({icon:'layers',title:'Elemente & Tags',sub:'Welche Adresse auf welchen Tag gehört',chev:true,act:'view',arg:'tags'})])+
  '<div class="overline">Test</div>'+group([row({icon:'chart',title:'Testprotokoll',sub:'Scans, App-Öffnungen, Export',chev:true,act:'view',arg:'protokoll'}),row({icon:'info',title:'So funktioniert es',chev:true,act:'ob-again'}),row({icon:'trash',title:'Alle Daten löschen',chev:true,act:'ask-reset'})])+
- '<p class="foot" style="text-align:center">Testversion. Keine Anmeldung, keine Mitteilungen. Alles bleibt in Safari auf diesem Gerät.</p></div></div>';}
+ '<p class="foot" style="text-align:center">Testversion. Keine Anmeldung, keine Mitteilungen. Alles bleibt in Safari auf diesem Gerät.</p><p class="foot" style="text-align:center">Speicher: '+(STORAGE_OK?'aktiv':'blockiert')+' · '+S.tasks.length+' Aufgaben gespeichert</p></div></div>';}
 function vTags(){return '<div class="screen">'+nav('Mehr','view-close','Elemente & Tags',null,null,true)+'<div class="stack"><p class="sub">Beschreibe jeden Tag mit „NFC Tools“ als URL-Eintrag mit der Adresse darunter. Das Belohnungselement bekommt die Adresse mit „b“.</p>'+
  group(ELEMENTS.map(e=>{const t=task(S.links[e]);return '<div class="row">'+el(t?(t.status==='offen'?'open':'linked'):'free')+'<span class="tx"><div class="tt">Element '+e+(t?' · '+esc(t.title):'')+'</div><div class="mono">'+esc(tagUrl(e))+'</div></span><button data-act="copy" data-arg="'+esc(tagUrl(e))+'" aria-label="Kopieren">'+ic('clip')+'</button></div>';}).concat(['<div class="row">'+el('reward')+'<span class="tx"><div class="tt">Belohnungselement</div><div class="mono">'+esc(tagUrl('b'))+'</div></span><button data-act="copy" data-arg="'+esc(tagUrl('b'))+'" aria-label="Kopieren">'+ic('clip')+'</button></div>']))+
  hint('Wichtig: Öffne die App immer in Safari, nicht vom Home-Bildschirm. Nur so teilen Scans und App denselben Speicher.')+'<div class="overline">Scan ausprobieren</div>'+testScan()+'</div></div>';}
@@ -284,7 +289,8 @@ function dialog(){const d=ui.dialog;return '<div class="overlay mid"><div class=
 /* ---------- Render ---------- */
 function render(){rollover();cleanLinks();save();
  let h='';const m=modeActive();
- if(!S.onboarded)h=vOnboarding();
+ if(!S.onboarded&&ui.noData)h=vNoData();
+ else if(!S.onboarded)h=vOnboarding();
  else if(m&&m.type==='link')h=vLink();
  else if(m&&m.type==='feier')h=vFeier();
  else if(ui.view==='edit')h=vEdit();
@@ -292,6 +298,7 @@ function render(){rollover();cleanLinks();save();
  else if(ui.view==='protokoll')h=vProtokoll();
  else{h={heute:vHeute,aufgaben:vAufgaben,belohnung:vBelohnung,mehr:vMehr}[ui.tab]()+tabs();}
  if(ui.sheet==='add')h+=sheetAdd();if(ui.sheet==='card')h+=sheetCard();if(ui.dialog)h+=dialog();
+ if(!STORAGE_OK&&!ui.noData)h='<div class="hint" style="margin:calc(env(safe-area-inset-top) + 8px) 16px 0;background:var(--reward-sub)">'+ic('info')+'<span>Safari speichert für diese Seite gerade nichts. Aufgaben gehen beim Schließen und bei jedem Scan verloren. Prüfe, ob du in einem privaten Tab bist oder „Alle Cookies blockieren“ aktiv ist.</span></div>'+h;
  if(ui.toast)h+='<div class="toast">'+esc(ui.toast)+'</div>';
  document.getElementById('app').innerHTML=h;}
 function toast(t){ui.toast=t;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{ui.toast=null;render()},1800);}
@@ -318,6 +325,7 @@ function act(a,arg){
  switch(a){
  case 'tab':ui.tab=arg;ui.showList=false;break;
  case 'ob-next':ui.ob++;break;
+ case 'nodata-ok':ui.noData=false;break;
  case 'ob-sugg':S.reward.title=arg;break;
  case 'ob-done':S.reward.title=val('ob-reward');S.reward.enabled=!!S.reward.title;S.onboarded=true;ui.tab='heute';log('onboarding_done',{reward:!!S.reward.title});break;
  case 'ob-skip':S.reward.enabled=false;S.onboarded=true;ui.tab='heute';log('onboarding_done',{reward:false});break;
@@ -389,6 +397,7 @@ const params=new URLSearchParams(location.search);const scanned=params.get('e');
 if(scanned){history.replaceState(null,'',location.pathname);}
 log('open',{src:scanned?'scan':'direkt'});
 if(scanned&&S.onboarded&&(ELEMENTS.includes(scanned)||scanned==='b'))handleScan(scanned,'tag');
+if(scanned&&!S.onboarded)ui.noData=true;
 save();render();
 // Andere Tabs (jeder Scan öffnet einen neuen) halten den Zustand aktuell
 window.addEventListener('storage',e=>{if(e.key===KEY){S=load();render();}});
