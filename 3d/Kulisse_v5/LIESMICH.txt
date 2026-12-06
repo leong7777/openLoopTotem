@@ -1,0 +1,17 @@
+Kulisse v5 – Magnet-Pogo-Stecker 8 mm (Entwurf 28.11.2026, Maße der Stecker noch geschätzt)
+
+Druck (Prusa, PLA, 0,4-mm-Düse, 0,2 mm Schicht, alle Teile liegen schon richtig):
+  Passungstest_v5_...stl    ZUERST drucken: 3 Taschen Ø 7,95 / 8,10 / 8,25 (1/2/3 Kerben an der Seite)
+                            -> welche Tasche hält den Stecker saugend? Zusammen mit 1 Element Schieben + Einrasten testen
+  Saeule_v5.stl             liegt auf der Rückseite, Front oben, 190 mm lang (passt NICHT auf den Prusa Mini)
+  Saeule_v5_Rueckdeckel.stl schließt den Kabelkanal hinten (kleben)
+  Element_v5.stl            liegt auf der Vorderseite, 5x drucken (E1–E5), später 7x
+  Element_v5_Deckel_E1..E7  Deckel unten, Punkte = Elementnummer (einkleben/einclipsen)
+  Fuss_v5_mit_Handysockel   liegt auf der Oberseite (Hohlraum zeigt nach oben), ca. 125 x 66 x 30 mm
+  Fuss_v5_Bodenplatte       4 Schrauben M3 x 10 (Senkkopf) in die Dome des Fußes
+Stützmaterial: nicht nötig.
+
+Annahmen (nach Lieferung messen, dann in kulisse_v5.py oben ändern und neu erzeugen):
+  Stecker Ø 8,0 / Länge Stecker 6,5 / Länge Buchse 6,5 / Pins hinten passen durch Ø 7 Ring
+  Handy mit Hülle max. 77 mm breit, 11 mm dick (Schlitz 78,5 x 11,8 x 18 mm tief)
+Neu erzeugen: python3 kulisse_v5.py   (braucht numpy + scikit-image)
